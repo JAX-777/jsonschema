@@ -1113,3 +1113,13 @@ class TestJsonPathRendering(TestCase):
 
     def test_open_bracket(self):
         self.validate_json_path_rendering("[", "$['[']")
+
+    def test_trailing_newline(self):
+        self.validate_json_path_rendering("x\n", "$['x\n']")
+
+    def test_trailing_newline_selects_erroring_property(self):
+        instance = {"x": "valid", "x\n": 1}
+        schema = {"properties": {"x\n": {"type": "string"}}}
+        error, = _LATEST_VERSION(schema).iter_errors(instance)
+        matches = jsonpath_ng.parse(error.json_path).find(instance)
+        self.assertEqual([match.value for match in matches], [1])
